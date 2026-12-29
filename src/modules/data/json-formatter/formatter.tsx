@@ -3,9 +3,10 @@
 import { json } from "@codemirror/lang-json";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { CodeEditor } from "@/shared/components/editor/code-editor";
 import { Button } from "@/shared/components/ui/button";
+import { useWorkerJob } from "@/shared/lib/workers/use-worker-job";
 import {
   maxJsonBytes,
   type Indentation,
@@ -57,19 +58,8 @@ export function JsonFormatter() {
   const [source, setSource] = useState("");
   const [indentation, setIndentation] = useState<Indentation>("2");
   const [state, setState] = useState<State>({ kind: "idle" });
-  const pending = useRef<{ worker: Worker; timer: number } | null>(null);
+  const { start, cancel } = useWorkerJob();
   const indentId = useId();
-
-  function cancel() {
-    const job = pending.current;
-    if (!job) return;
-
-    pending.current = null;
-    window.clearTimeout(job.timer);
-    job.worker.terminate();
-  }
-
-  useEffect(() => cancel, []);
 
   function updateSource(value: string) {
     cancel();
@@ -88,40 +78,28 @@ export function JsonFormatter() {
     }
 
     setState({ kind: "working" });
-    try {
-      const worker = new Worker(new URL("./json.worker.ts", import.meta.url), {
-        type: "module",
-      });
-      const timer = window.setTimeout(() => {
-        finish({
-          kind: "error",
-          message: "JSON processing timed out after 3 seconds.",
-        });
-      }, 3000);
-      pending.current = { worker, timer };
-
-      function finish(result: State) {
-        if (pending.current?.worker !== worker) return;
-        cancel();
-        setState(result);
-      }
-
-      worker.onmessage = ({ data }: MessageEvent<JsonResult>) => {
-        finish(
+    start<JsonRequest, JsonResult>({
+      create: () =>
+        new Worker(new URL("./json.worker.ts", import.meta.url), {
+          type: "module",
+        }),
+      request: { source, action, indentation },
+      executionMs: 3000,
+      onResult: (data) =>
+        setState(
           "error" in data
             ? { kind: "error", message: errorMessage(source, data) }
             : { kind: "done", action, ...data },
-        );
-      };
-      worker.onerror = (event) => {
-        event.preventDefault();
-        finish({ kind: "error", message: "Could not run the JSON worker." });
-      };
-      worker.postMessage({ source, action, indentation } satisfies JsonRequest);
-    } catch {
-      cancel();
-      setState({ kind: "error", message: "Could not run the JSON worker." });
-    }
+        ),
+      onFailure: (failure) =>
+        setState({
+          kind: "error",
+          message:
+            failure === "execution-timeout"
+              ? "JSON processing timed out after 3 seconds."
+              : "Could not run the JSON worker.",
+        }),
+    });
   }
 
   async function copy() {

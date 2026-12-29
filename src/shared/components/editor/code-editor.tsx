@@ -5,11 +5,34 @@ import {
   defaultHighlightStyle,
   syntaxHighlighting,
 } from "@codemirror/language";
-import { Annotation, EditorState, type Extension } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers } from "@codemirror/view";
+import {
+  Annotation,
+  EditorState,
+  StateEffect,
+  StateField,
+  type Extension,
+} from "@codemirror/state";
+import {
+  Decoration,
+  EditorView,
+  keymap,
+  lineNumbers,
+  type DecorationSet,
+} from "@codemirror/view";
 import { useLayoutEffect, useRef } from "react";
 
 const externalEdit = Annotation.define<boolean>();
+const setDecorations = StateEffect.define<DecorationSet>();
+const decorationsField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(decorations, transaction) {
+    return (
+      transaction.effects.find((effect) => effect.is(setDecorations))?.value ??
+      decorations.map(transaction.changes)
+    );
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
 const theme = EditorView.theme({
   "&": {
     border: "1px solid var(--control-border)",
@@ -35,11 +58,13 @@ export function CodeEditor({
   label,
   value,
   extensions,
+  decorations,
   onChange,
 }: {
   label: string;
   value: string;
-  extensions: Extension;
+  extensions?: Extension;
+  decorations?: DecorationSet;
   onChange?: (value: string) => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
@@ -60,7 +85,8 @@ export function CodeEditor({
       state: EditorState.create({
         extensions: [
           theme,
-          extensions,
+          extensions ?? [],
+          decorationsField,
           lineNumbers(),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
           EditorState.readOnly.of(readOnly),
@@ -107,6 +133,12 @@ export function CodeEditor({
     });
     lastValue.current = value;
   }, [extensions, label, readOnly, value]);
+
+  useLayoutEffect(() => {
+    view.current?.dispatch({
+      effects: setDecorations.of(decorations ?? Decoration.none),
+    });
+  }, [decorations, extensions, label, readOnly]);
 
   return <div ref={element} data-tool-editor />;
 }
