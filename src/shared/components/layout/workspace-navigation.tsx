@@ -13,35 +13,76 @@ import {
   SheetTrigger,
 } from "@/shared/components/ui/sheet";
 import { cn } from "@/shared/lib/utils";
+import { toolCategories, type ToolMetadata } from "@/shared/types/tool";
 
-function OverviewLink({ inDrawer }: { inDrawer?: boolean }) {
-  const active = usePathname() === "/";
+function NavigationLink({
+  href,
+  inDrawer,
+  children,
+}: {
+  href: string;
+  inDrawer?: boolean;
+  children: React.ReactNode;
+}) {
+  const active = usePathname() === href;
   const link = (
     <Link
-      href="/"
+      href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-11 items-center gap-2 rounded-sm px-3 font-medium hover:bg-surface-muted",
         active && "bg-accent/10 text-accent hover:bg-accent/15",
       )}
     >
-      <LayoutGrid aria-hidden="true" className="size-4" />
-      Overview
+      {children}
     </Link>
   );
 
   return inDrawer ? <SheetClose asChild>{link}</SheetClose> : link;
 }
 
-export function WorkspaceNavigation({ inDrawer }: { inDrawer?: boolean }) {
+export function WorkspaceNavigation({
+  tools,
+  inDrawer,
+}: {
+  tools: readonly ToolMetadata[];
+  inDrawer?: boolean;
+}) {
+  const categories = [...new Set(tools.map((tool) => tool.category))];
+
   return (
     <nav aria-label="Workspace" className="px-3 py-2">
-      <OverviewLink inDrawer={inDrawer} />
+      <NavigationLink href="/" inDrawer={inDrawer}>
+        <LayoutGrid aria-hidden="true" className="size-4" />
+        Overview
+      </NavigationLink>
+      {categories.map((category) => (
+        <section key={category} className="mt-3">
+          <h2 className="px-3 text-xs font-semibold text-foreground-muted">
+            {toolCategories[category]}
+          </h2>
+          {tools
+            .filter((tool) => tool.category === category)
+            .map((tool) => (
+              <NavigationLink
+                key={tool.href}
+                href={tool.href}
+                inDrawer={inDrawer}
+              >
+                {tool.name}
+              </NavigationLink>
+            ))}
+        </section>
+      ))}
     </nav>
   );
 }
 
-export function MobileNavigation() {
+export function MobileNavigation({
+  tools,
+}: {
+  tools: readonly ToolMetadata[];
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -78,7 +119,7 @@ export function MobileNavigation() {
             </Button>
           </SheetClose>
         </div>
-        <WorkspaceNavigation inDrawer />
+        <WorkspaceNavigation tools={tools} inDrawer />
       </SheetContent>
     </Sheet>
   );
