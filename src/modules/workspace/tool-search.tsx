@@ -15,7 +15,9 @@ export function ToolSearch({ tools }: { tools: readonly ToolMetadata[] }) {
       const target = event.target;
       const editing =
         target instanceof HTMLElement &&
-        (target.isContentEditable || target.matches("input, textarea, select"));
+        (target.isContentEditable ||
+          target.matches("input, textarea, select") ||
+          target.closest("[data-tool-editor]"));
       if (
         !editing &&
         !event.defaultPrevented &&
