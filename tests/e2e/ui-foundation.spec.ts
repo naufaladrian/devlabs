@@ -60,6 +60,10 @@ test("supports keyboard navigation, focus return, and desktop resize from the dr
   await page.keyboard.press("Tab");
   await expect(overview).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(
+    drawer.getByRole("link", { name: "Glassmorphism Generator" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
@@ -79,7 +83,7 @@ test("supports keyboard navigation, focus return, and desktop resize from the dr
   ).toBeVisible();
 });
 
-test("fits the supported viewport widths with only Overview in desktop navigation", async ({
+test("fits the supported viewport widths with Overview and released tools in desktop navigation", async ({
   page,
 }) => {
   await page.goto("/");
@@ -91,7 +95,9 @@ test("fits the supported viewport widths with only Overview in desktop navigatio
   }
 
   const navigation = page.getByRole("navigation", { name: "Workspace" });
-  await expect(navigation.getByRole("link")).toHaveCount(1);
+  await expect(
+    navigation.getByRole("link", { name: "Glassmorphism Generator" }),
+  ).toHaveAttribute("href", "/tools/glassmorphism");
   await expect(
     navigation.getByRole("link", { name: "Overview" }),
   ).toHaveAttribute("aria-current", "page");
