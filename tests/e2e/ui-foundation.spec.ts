@@ -57,12 +57,10 @@ test("supports keyboard navigation, focus return, and desktop resize from the dr
   const close = drawer.getByRole("button", { name: "Close navigation" });
   const overview = drawer.getByRole("link", { name: "Overview" });
   await expect(close).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(overview).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(
-    drawer.getByRole("link", { name: "Glassmorphism Generator" }),
-  ).toBeFocused();
+  for (const link of await drawer.getByRole("link").all()) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
   await page.keyboard.press("Escape");
