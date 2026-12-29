@@ -26,19 +26,18 @@ import { toolCategories, type ToolMetadata } from "@/shared/types/tool";
 
 export function Breadcrumb({ tools }: { tools: readonly ToolMetadata[] }) {
   const path = usePathname();
-  const tool = tools.find((t) => t.href === path);
+  const title =
+    path === "/" ? "Overview" : tools.find((tool) => tool.href === path)?.name;
   return (
     <div className="flex items-center gap-2.5 min-w-0 text-xs text-foreground-muted">
-      <PanelLeft className="size-4 hidden lg:block" aria-hidden />
-      <Link href="/" className={tool ? "hidden md:block" : ""}>
+      <PanelLeft className="size-[18px] hidden md:block" aria-hidden />
+      <Link href="/" className={title ? "hidden md:block" : ""}>
         Workspace
       </Link>
-      {tool && (
+      {title && (
         <>
           <ChevronRight aria-hidden className="size-4 hidden md:block" />
-          <span className="truncate font-medium text-foreground">
-            {tool.name}
-          </span>
+          <span className="truncate font-medium text-foreground">{title}</span>
         </>
       )}
     </div>
@@ -97,9 +96,10 @@ export function WorkspaceNavigation({
         </p>
       )}
       {categories.map((category) => (
-        <details open key={category} className="mt-2">
-          <summary className="cursor-pointer px-2.5 py-2 text-xs font-semibold text-foreground-muted">
+        <details open key={category} className="group mt-1.5 mb-3">
+          <summary className="flex items-center justify-between list-none cursor-pointer px-2.5 py-[7px] text-xs font-semibold text-foreground-muted">
             {toolCategories[category]}
+            <ChevronRight aria-hidden className="size-3 group-open:rotate-90" />
           </summary>
           {tools
             .filter((tool) => tool.category === category)
