@@ -2,6 +2,7 @@
 
 :root {
   --background: #f8fafc;
+  --hairline: color-mix(in srgb, var(--border) 66%, var(--surface));
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
   --border: #cbd5e1;
@@ -33,7 +34,7 @@
 }
 
 @theme inline {
-  --color-hairline: color-mix(in srgb, var(--border) 66%, var(--surface));
+  --color-hairline: var(--hairline);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);

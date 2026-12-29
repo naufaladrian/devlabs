@@ -192,3 +192,40 @@ test("keeps the prototype panel layout across tool routes", async ({
     }
   }
 });
+
+test("overview matches the responsive library and filters released tools", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const library = page.getByRole("region", { name: "Tool library" });
+  const cards = library.getByRole("link");
+  await expect(
+    page.getByRole("heading", { name: "Build. Experiment. Simplify." }),
+  ).toBeVisible();
+  await expect(cards).toHaveCount(3);
+  for (const width of [360, 650, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const first = await cards.first().boundingBox();
+    const last = await cards.last().boundingBox();
+    expect(first!.y === last!.y).toBe(width >= 768);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  await library.getByRole("button", { name: "Logic" }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute("href", "/tools/regex");
+  await expect(library.getByRole("status")).toHaveText("1 tool");
+  await library.getByRole("button", { name: "All tools" }).click();
+  await expect(cards).toHaveCount(3);
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("missing");
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await search.fill("UI & Design");
+  await expect(page.getByRole("dialog").getByRole("link")).toHaveAttribute(
+    "href",
+    "/tools/glassmorphism",
+  );
+});
