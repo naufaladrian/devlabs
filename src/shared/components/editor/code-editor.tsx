@@ -16,7 +16,6 @@ import {
   Decoration,
   EditorView,
   keymap,
-  lineNumbers,
   type DecorationSet,
 } from "@codemirror/view";
 import { useLayoutEffect, useRef } from "react";
@@ -35,33 +34,29 @@ const decorationsField = StateField.define<DecorationSet>({
 });
 const theme = EditorView.theme({
   "&": {
-    border: "1px solid var(--control-border)",
     borderRadius: "0.25rem",
-    background: "var(--surface-muted)",
+    background: "var(--surface)",
     color: "var(--foreground)",
-    height: "clamp(15rem, 44dvh, 28rem)",
+    height: "var(--editor-height)",
   },
   "&.cm-focused": {
     outline: "2px solid var(--accent)",
-    outlineOffset: "2px",
+    outlineOffset: "-2px",
   },
-  ".cm-scroller": { overflow: "auto" },
+  ".cm-scroller": { overflow: "auto", padding: "16px" },
   ".cm-content": { fontSize: "0.8125rem", lineHeight: "1.25rem" },
-  ".cm-gutters": {
-    color: "var(--foreground-muted)",
-    background: "var(--surface-muted)",
-    borderColor: "var(--border)",
-  },
 });
 
 export function CodeEditor({
   label,
+  hint,
   value,
   extensions,
   decorations,
   onChange,
 }: {
   label: string;
+  hint?: string;
   value: string;
   extensions?: Extension;
   decorations?: DecorationSet;
@@ -87,7 +82,7 @@ export function CodeEditor({
           theme,
           extensions ?? [],
           decorationsField,
-          lineNumbers(),
+
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
           EditorState.readOnly.of(readOnly),
           EditorView.editable.of(!readOnly),
@@ -140,5 +135,14 @@ export function CodeEditor({
     });
   }, [decorations, extensions, label, readOnly]);
 
-  return <div ref={element} data-tool-editor />;
+  return (
+    <div className="relative [--editor-height:190px] md:[--editor-height:280px]">
+      <div ref={element} data-tool-editor />
+      {!value && hint && (
+        <span className="pointer-events-none absolute inset-x-4 top-4 font-mono text-[13px] text-foreground-muted">
+          {hint}
+        </span>
+      )}
+    </div>
+  );
 }

@@ -140,19 +140,22 @@ export function RegexPlayground() {
   return (
     <div className="space-y-4">
       <section
-        className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4"
+        className="tool-panel space-y-3 p-[18px]"
         aria-label="Pattern and flags"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <label htmlFor="regex-pattern" className="text-base font-semibold">
+          <label htmlFor="regex-pattern" className="font-[650]">
             Pattern
           </label>
-          <p className="text-foreground-muted">JavaScript RegExp</p>
+          <p className="font-mono text-xs text-foreground-muted">
+            {request.pattern ? "JavaScript RegExp" : "Awaiting pattern"}
+          </p>
         </div>
-        <div className="flex min-h-11 items-center gap-2 rounded-sm border border-control-border bg-surface-muted px-3 font-mono focus-within:outline-2 focus-within:outline-accent">
+        <div className="flex min-h-11 items-center gap-2 rounded-sm border border-control-border bg-background px-3 font-mono focus-within:outline-2 focus-within:outline-accent">
           <span aria-hidden="true">/</span>
           <input
             id="regex-pattern"
+            placeholder="Enter a regular expression"
             className="min-h-11 min-w-0 flex-1 outline-none"
             type="text"
             spellCheck={false}
@@ -167,20 +170,23 @@ export function RegexPlayground() {
               edit({ ...request, pattern: event.currentTarget.value })
             }
           />
-          <span aria-hidden="true">/{request.flags}</span>
+          <span aria-hidden="true">
+            /<b className="text-accent">{request.flags}</b>
+          </span>
         </div>
         <fieldset className="space-y-2">
-          <legend className="font-semibold">Flags</legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <legend className="sr-only">Flags</legend>
+          <div className="flex flex-wrap items-center gap-2.5 max-sm:gap-1">
+            <span aria-hidden>Flags</span>
             {regexFlags.map((flag) => (
               <label
                 key={flag}
-                className="flex min-h-11 items-center gap-2 rounded-sm border border-border p-2"
+                className="group relative cursor-pointer flex min-h-11 md:min-h-9 items-center gap-1 rounded-[5px] border border-hairline p-[7px] max-sm:px-1 has-checked:border-accent has-checked:bg-accent/10 has-checked:text-accent"
               >
                 <input
                   type="checkbox"
                   aria-label={`${flag} — ${flagHelp[flag][0]}`}
-                  className="size-4 shrink-0 accent-accent"
+                  className="size-3.5 shrink-0 accent-accent"
                   checked={request.flags.includes(flag)}
                   onChange={(event) => {
                     const enabled = event.currentTarget.checked;
@@ -193,125 +199,131 @@ export function RegexPlayground() {
                   }}
                 />
                 <code>{flag}</code>
-                <span className="text-xs text-foreground-muted">
+                <span className="absolute z-10 bottom-full mb-2 hidden group-hover:block group-focus-within:block w-36 rounded-md bg-foreground text-background p-2 text-xs left-1/2 -translate-x-1/2 group-last:right-0 group-last:left-auto group-last:translate-x-0">
                   {flagHelp[flag][1]}
                 </span>
               </label>
             ))}
           </div>
-          <p className="text-sm text-foreground-muted">
+          <p className="text-xs text-foreground-muted">
             {activeFlags.length
               ? `Active flags: ${activeFlags.map((flag) => `${flag} (${flagHelp[flag][0]})`).join(", ")}`
               : "No flags selected"}
           </p>
         </fieldset>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => run(request)}>Run Regex</Button>
-          <label htmlFor="regex-preset">Example</label>
-          <select
-            id="regex-preset"
-            className="min-h-11 rounded-sm border border-control-border bg-surface px-2"
-            value={preset}
-            onChange={(event) => {
-              const selected = presets.find(
-                ({ id }) => id === event.currentTarget.value,
-              );
-              if (selected) {
-                const { pattern, text, flags } = selected;
-                edit({ pattern, text, flags }, selected.id);
-              } else {
-                edit(defaultRequest);
-              }
-            }}
-          >
-            <option value="">Choose a preset…</option>
-            {presets.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <Button
-            variant="secondary"
-            disabled={!request.pattern}
-            onClick={copyPattern}
-          >
-            Copy Pattern
-          </Button>
-          <Button variant="ghost" onClick={() => edit(defaultRequest)}>
-            Reset
-          </Button>
-        </div>
-        {copied && (
-          <p
-            role="status"
-            className={copied.success ? "text-success" : "text-danger"}
-          >
-            {copied.success
-              ? "Pattern copied."
-              : "Could not copy the pattern. Select it and copy it manually."}
-          </p>
-        )}
       </section>
+      <div className="tool-toolbar">
+        <Button onClick={() => run(request)}>Run Regex</Button>
+        <label htmlFor="regex-preset">Example</label>
+        <select
+          id="regex-preset"
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-base font-semibold">Test text</h2>
+          value={preset}
+          onChange={(event) => {
+            const selected = presets.find(
+              ({ id }) => id === event.currentTarget.value,
+            );
+            if (selected) {
+              const { pattern, text, flags } = selected;
+              edit({ pattern, text, flags }, selected.id);
+            } else {
+              edit(defaultRequest);
+            }
+          }}
+        >
+          <option value="">Choose a preset…</option>
+          {presets.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <Button
+          variant="secondary"
+          disabled={!request.pattern}
+          onClick={copyPattern}
+        >
+          Copy Pattern
+        </Button>
+        <Button variant="secondary" onClick={() => edit(defaultRequest)}>
+          Reset
+        </Button>
+      </div>
+      {copied && (
+        <p
+          role="status"
+          className={copied.success ? "text-success" : "text-danger"}
+        >
+          {copied.success
+            ? "Pattern copied."
+            : "Could not copy the pattern. Select it and copy it manually."}
+        </p>
+      )}
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="tool-panel">
+          <div className="panel-heading">
+            <h2>Test text</h2>
+            <span className="font-mono font-normal text-[11px] text-foreground-muted">
+              JavaScript RegExp
+            </span>
+          </div>
           <CodeEditor
             label="Test text"
+            hint="Enter the text to search…"
             value={request.text}
             decorations={decorations}
             onChange={(text) => edit({ ...request, text })}
           />
         </section>
-        <section
-          className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4"
-          aria-label="Match results"
-        >
-          <h2 className="text-base font-semibold">Match results</h2>
-          {state.kind === "error" ? (
-            <p
-              id="regex-error"
-              role="alert"
-              className="text-danger wrap-anywhere"
-            >
-              {state.message}
-            </p>
-          ) : (
-            <p
-              role="status"
-              className={
-                state.kind === "done" && state.truncated
-                  ? "text-warning"
-                  : "text-foreground-muted"
-              }
-            >
-              {state.kind === "idle" &&
-                "Enter a pattern to inspect matches and capture groups."}
-              {state.kind === "queued" && "Waiting to run…"}
-              {state.kind === "running" && "Running regex…"}
-              {state.kind === "done" &&
-                (state.truncated
-                  ? `Partial results. ${matches.length} matches collected before the count or response-size limit.`
-                  : matches.length
-                    ? `Found ${matches.length} ${matches.length === 1 ? "match" : "matches"}.`
-                    : "No matches.")}
-            </p>
-          )}
-          {matches.length > 0 && (
-            <MatchResults
-              matches={matches}
-              shown={shown}
-              showMore={() => setShown((count) => count + pageSize)}
-            />
-          )}
-          <p className="text-sm text-foreground-muted">
-            Offsets use UTF-16 code units. The end offset is exclusive.
-          </p>
+        <section className="tool-panel" aria-label="Match results">
+          <h2 className="panel-heading">Match results</h2>
+          <div className="space-y-3 p-[18px] text-xs">
+            {state.kind === "error" ? (
+              <p
+                id="regex-error"
+                role="alert"
+                className="text-danger wrap-anywhere"
+              >
+                {state.message}
+              </p>
+            ) : (
+              <p
+                role="status"
+                className={
+                  state.kind === "done" && state.truncated
+                    ? "text-warning"
+                    : "text-foreground-muted"
+                }
+              >
+                {state.kind === "idle" &&
+                  "Enter a pattern to inspect matches and capture groups."}
+                {state.kind === "queued" && "Waiting to run…"}
+                {state.kind === "running" && "Running regex…"}
+                {state.kind === "done" &&
+                  (state.truncated
+                    ? `Partial results. ${matches.length} matches collected before the count or response-size limit.`
+                    : matches.length
+                      ? `Found ${matches.length} ${matches.length === 1 ? "match" : "matches"}.`
+                      : "No matches.")}
+              </p>
+            )}
+            {matches.length > 0 && (
+              <MatchResults
+                matches={matches}
+                shown={shown}
+                showMore={() => setShown((count) => count + pageSize)}
+              />
+            )}
+            {matches.length > 0 && (
+              <p className="text-xs text-foreground-muted">
+                Offsets use UTF-16 code units. The end offset is exclusive.
+              </p>
+            )}
+          </div>
         </section>
       </div>
 
-      <details className="space-y-3 rounded-lg border border-border bg-surface p-4">
+      <details className="tool-panel space-y-3 px-[18px] py-3.5">
         <summary className="cursor-pointer font-semibold">
           Regex cheatsheet
         </summary>

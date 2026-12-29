@@ -4,13 +4,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/shared/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-150",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-[13px] cursor-pointer md:min-h-[42px] whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-150",
   {
     variants: {
       variant: {
         primary: "bg-action text-action-text hover:bg-action/90",
-        secondary:
-          "border border-control-border bg-surface hover:bg-surface-muted",
+        secondary: "border border-border bg-surface hover:border-accent",
         ghost: "hover:bg-surface-muted",
         danger: "border border-danger text-danger hover:bg-surface-muted",
       },

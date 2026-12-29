@@ -57,7 +57,7 @@ test("supports keyboard navigation, focus return, and desktop resize from the dr
   const close = drawer.getByRole("button", { name: "Close navigation" });
   const overview = drawer.getByRole("link", { name: "Overview" });
   await expect(close).toBeFocused();
-  for (const link of await drawer.getByRole("link").all()) {
+  for (const link of await drawer.locator("a, summary").all()) {
     await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
   }
@@ -160,5 +160,35 @@ test("meets text and control contrast targets in both themes", async ({
     expect(ratios.action).toBeGreaterThanOrEqual(4.5);
     expect(ratios.control).toBeGreaterThanOrEqual(3);
     expect(ratios.focus).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test("keeps the prototype panel layout across tool routes", async ({
+  page,
+}) => {
+  for (const route of ["glassmorphism", "json-formatter", "regex"]) {
+    await page.goto("/tools/" + route);
+    const panels = page.locator("main .tool-panel");
+    for (const width of [
+      360, 390, 430, 600, 768, 820, 1024, 1366, 1440, 1920,
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+      const first = route === "regex" ? 1 : 0;
+      const a = (await panels.nth(first).boundingBox())!;
+      const b = (await panels.nth(first + 1).boundingBox())!;
+      if (width < 768) expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
+      else {
+        expect(b.y).toBe(a.y);
+        if (route === "glassmorphism") expect(b.x + b.width).toBeLessThan(a.x);
+        else expect(a.x + a.width).toBeLessThan(b.x);
+      }
+      if (width === 1440) {
+        expect((await page.locator("h1").boundingBox())!.x).toBe(264);
+        await expect(page.locator("h1")).toHaveCSS("font-size", "32px");
+      }
+    }
   }
 });

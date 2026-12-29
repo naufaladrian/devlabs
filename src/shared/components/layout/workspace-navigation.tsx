@@ -1,6 +1,15 @@
 "use client";
 
-import { LayoutGrid, Menu, X } from "lucide-react";
+import {
+  LayoutGrid,
+  Menu,
+  X,
+  ChevronRight,
+  PanelLeft,
+  Regex,
+  Braces,
+  Layers,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,6 +24,31 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { toolCategories, type ToolMetadata } from "@/shared/types/tool";
 
+export function Breadcrumb({ tools }: { tools: readonly ToolMetadata[] }) {
+  const path = usePathname();
+  const tool = tools.find((t) => t.href === path);
+  return (
+    <div className="flex items-center gap-2.5 min-w-0 text-xs text-foreground-muted">
+      <PanelLeft className="size-4 hidden lg:block" aria-hidden />
+      <Link href="/" className={tool ? "hidden md:block" : ""}>
+        Workspace
+      </Link>
+      {tool && (
+        <>
+          <ChevronRight aria-hidden className="size-4 hidden md:block" />
+          <span className="truncate font-medium text-foreground">
+            {tool.name}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+const icons: Record<string, typeof Regex> = {
+  braces: Braces,
+  layers: Layers,
+  regex: Regex,
+};
 function NavigationLink({
   href,
   inDrawer,
@@ -30,7 +64,7 @@ function NavigationLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-2 rounded-sm px-3 font-medium hover:bg-surface-muted",
+        "flex min-h-11 items-center gap-3 rounded-md px-3 font-medium text-[13px] hover:bg-surface-muted",
         active && "bg-accent/10 text-accent hover:bg-accent/15",
       )}
     >
@@ -51,28 +85,38 @@ export function WorkspaceNavigation({
   const categories = [...new Set(tools.map((tool) => tool.category))];
 
   return (
-    <nav aria-label="Workspace" className="px-3 py-2">
+    <nav aria-label="Workspace" className="px-3.5 py-[18px]">
+      <p className="caption mx-2.5 mb-2.5 text-foreground-muted">Workspace</p>
       <NavigationLink href="/" inDrawer={inDrawer}>
         <LayoutGrid aria-hidden="true" className="size-4" />
         Overview
       </NavigationLink>
+      {categories.length > 0 && (
+        <p className="caption mx-2.5 mt-5 border-t border-hairline pt-5 text-foreground-muted">
+          Developer tools
+        </p>
+      )}
       {categories.map((category) => (
-        <section key={category} className="mt-3">
-          <h2 className="px-3 text-xs font-semibold text-foreground-muted">
+        <details open key={category} className="mt-2">
+          <summary className="cursor-pointer px-2.5 py-2 text-xs font-semibold text-foreground-muted">
             {toolCategories[category]}
-          </h2>
+          </summary>
           {tools
             .filter((tool) => tool.category === category)
-            .map((tool) => (
-              <NavigationLink
-                key={tool.href}
-                href={tool.href}
-                inDrawer={inDrawer}
-              >
-                {tool.name}
-              </NavigationLink>
-            ))}
-        </section>
+            .map((tool) => {
+              const Icon = icons[tool.icon] ?? LayoutGrid;
+              return (
+                <NavigationLink
+                  key={tool.href}
+                  href={tool.href}
+                  inDrawer={inDrawer}
+                >
+                  <Icon aria-hidden className="size-4 shrink-0" />
+                  {tool.name}
+                </NavigationLink>
+              );
+            })}
+        </details>
       ))}
     </nav>
   );

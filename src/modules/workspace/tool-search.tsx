@@ -36,8 +36,17 @@ export function ToolSearch({ tools }: { tools: readonly ToolMetadata[] }) {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Search tools">
-          <Search aria-hidden="true" className="size-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Search tools"
+          className="md:h-9 md:min-h-9 md:w-[190px] md:justify-start md:border md:border-border md:bg-background md:px-2.5 text-xs text-foreground-muted"
+        >
+          <Search aria-hidden="true" className="size-4" />
+          <span className="hidden md:inline">Search tools...</span>
+          <kbd className="ml-auto hidden md:inline rounded border border-hairline bg-surface px-1 text-[10px]">
+            ⌘ K
+          </kbd>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>

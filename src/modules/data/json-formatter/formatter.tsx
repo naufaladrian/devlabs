@@ -122,7 +122,7 @@ export function JsonFormatter() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="tool-toolbar">
         <Button onClick={() => run("format")}>Format JSON</Button>
         <Button variant="secondary" onClick={() => run("minify")}>
           Minify JSON
@@ -136,7 +136,7 @@ export function JsonFormatter() {
         <select
           id={indentId}
           value={indentation}
-          className="min-h-11 rounded-sm border border-control-border bg-surface px-2"
+
           onChange={(event) => {
             cancel();
             setIndentation(event.currentTarget.value as Indentation);
@@ -147,62 +147,45 @@ export function JsonFormatter() {
           <option value="4">4 spaces</option>
           <option value="tab">Tab</option>
         </select>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            updateSource("");
-            setIndentation("2");
-          }}
-        >
-          Reset
-        </Button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section
-          aria-label="Input"
-          className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Input JSON</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section aria-label="Input" className="tool-panel">
+          <div className="panel-heading">
+            <h2 className="font-[650]">Input JSON</h2>
             <Button variant="secondary" onClick={() => updateSource(example)}>
               Load Example
             </Button>
           </div>
           <CodeEditor
             label="Input JSON"
+            hint="Paste JSON here…"
             value={source}
             extensions={editorExtensions}
             onChange={updateSource}
           />
           {issue && (
-            <p role="alert" className="text-danger">
+            <p role="alert" className="text-danger p-4">
               {issue}
             </p>
           )}
         </section>
-        <section
-          aria-label="Output"
-          className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Output</h2>
+        <section aria-label="Output" className="tool-panel">
+          <div className="panel-heading">
+            <h2 className="font-[650]">Output</h2>
             <Button variant="secondary" disabled={!output} onClick={copy}>
               Copy Output
             </Button>
           </div>
           <CodeEditor
             label="Output JSON"
+            hint="Format or minify your JSON to see the output here."
             value={output}
             extensions={editorExtensions}
           />
-          {!output && (
-            <p className="text-foreground-muted">
-              Format or minify your JSON to see the output here.
-            </p>
-          )}
           {state.kind === "done" && state.copy && (
             <p
               role="status"
+              style={{ padding: "1rem" }}
               className={
                 state.copy === "success" ? "text-success" : "text-danger"
               }
@@ -214,7 +197,19 @@ export function JsonFormatter() {
           )}
         </section>
       </div>
-      <p className="text-foreground-muted">
+      <div className="flex justify-end">
+        {" "}
+        <Button
+          variant="secondary"
+          onClick={() => {
+            updateSource("");
+            setIndentation("2");
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      <p className="text-xs text-foreground-muted">
         Strict JSON · 1 MiB UTF-8 input limit · Up to 256 nesting levels
       </p>
       <div role="status">

@@ -33,6 +33,7 @@
 }
 
 @theme inline {
+  --color-hairline: color-mix(in srgb, var(--border) 66%, var(--surface));
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
@@ -62,5 +63,27 @@
 @keyframes sheet-enter {
   from {
     transform: translateX(-100%);
+  }
+}
+
+@layer components {
+  .caption {
+    @apply font-mono text-[10px]/[14px] font-semibold tracking-[1.5px] uppercase;
+  }
+  .tool-panel {
+    @apply min-w-0 rounded-lg border border-hairline bg-surface;
+  }
+  .panel-heading {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-[18px] py-3.5 font-[650];
+  }
+  .tool-toolbar {
+    @apply flex flex-wrap items-center gap-2 md:gap-2.5;
+  }
+  .tool-toolbar select,
+  .panel-heading select {
+    @apply min-h-11 rounded-[5px] border border-control-border bg-surface px-2 md:min-h-[38px];
+  }
+  .tool-toolbar select {
+    @apply md:min-h-[42px];
   }
 }
