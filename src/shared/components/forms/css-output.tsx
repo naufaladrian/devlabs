@@ -8,11 +8,15 @@ export function CssOutput({
   css,
   copyLabel,
   disabled = false,
+  variant = "primary",
+  hint,
 }: {
   title: string;
   css: string;
   copyLabel: string;
   disabled?: boolean;
+  variant?: "primary" | "secondary";
+  hint?: string;
 }) {
   const id = useId();
   const [feedback, setFeedback] = useState<{ css: string; copied: boolean }>();
@@ -29,28 +33,29 @@ export function CssOutput({
   }
 
   return (
-    <section
-      className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4"
-      aria-labelledby={id}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={id} className="text-base font-semibold">
+    <section className="tool-panel" aria-labelledby={id}>
+      <div className="panel-heading">
+        <h2 id={id} className="font-[650]">
           {title}
         </h2>
-        <Button onClick={copy} disabled={disabled}>
+        <Button variant={variant} onClick={copy} disabled={disabled}>
           {copyLabel}
         </Button>
       </div>
       <pre
         aria-labelledby={id}
         tabIndex={0}
-        className="overflow-x-auto rounded-sm bg-surface-muted p-3 text-[0.8125rem]/5"
+        className="overflow-auto whitespace-pre-wrap wrap-anywhere p-4 text-[13px]/[1.65]"
       >
         <code>{css}</code>
       </pre>
+      {hint && (
+        <p className="px-4 pb-4 text-xs text-foreground-muted">{hint}</p>
+      )}
       {currentFeedback && (
         <p
           role="status"
+          style={{ padding: "0 16px 16px" }}
           className={currentFeedback.copied ? "text-success" : "text-danger"}
         >
           {currentFeedback.copied

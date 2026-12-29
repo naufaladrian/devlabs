@@ -19,12 +19,14 @@ export function ColorField({
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id}>{label}</label>
+      <label className="font-medium" htmlFor={id}>
+        {label}
+      </label>
       <div className="flex gap-2">
         <input
           aria-label={`${label} picker`}
           type="color"
-          className="size-11 shrink-0 cursor-pointer rounded-sm border border-control-border bg-surface p-1"
+          className="size-11 md:size-[38px] shrink-0 cursor-pointer rounded-sm border border-control-border bg-surface p-1"
           value={color.toLowerCase()}
           onChange={(event) =>
             onChange(event.currentTarget.value.toUpperCase())
@@ -34,7 +36,7 @@ export function ColorField({
           id={id}
           aria-invalid={invalid}
           aria-describedby={invalid ? `${id}-error` : undefined}
-          className="min-h-11 min-w-0 flex-1 rounded-sm border border-control-border bg-surface px-3 font-mono aria-invalid:border-danger"
+          className="min-h-11 md:min-h-[38px] min-w-0 flex-1 rounded-sm border border-control-border bg-surface px-3 font-mono aria-invalid:border-danger"
           value={draft}
           spellCheck={false}
           autoComplete="off"

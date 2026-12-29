@@ -1,25 +1,26 @@
 "use client";
 
-import { SunMoon } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
 const subscribe = () => () => {};
 
 export function ThemeControl() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
 
+  const Icon = hydrated && resolvedTheme === "dark" ? Moon : Sun;
   return (
-    <label className="flex items-center gap-2">
-      <SunMoon aria-hidden="true" className="hidden size-4 sm:block" />
+    <label className="relative grid size-11 place-items-center rounded-md hover:bg-surface-muted focus-within:outline-2 focus-within:outline-accent">
+      <Icon aria-hidden="true" className="size-[18px]" />
       <span className="sr-only">Appearance</span>
       <select
-        className="min-h-11 rounded-sm border border-control-border bg-surface px-2"
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
         value={hydrated ? (theme ?? "system") : "system"}
         onChange={(event) => setTheme(event.currentTarget.value)}
       >

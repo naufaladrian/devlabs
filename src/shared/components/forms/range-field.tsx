@@ -34,7 +34,7 @@ export function RangeField({
         <div className="flex items-center gap-1">
           <input
             aria-label={`${label} in ${unit === "%" ? "percent" : "pixels"}`}
-            className="min-h-11 w-18 rounded-sm border border-control-border bg-surface px-2 tabular-nums"
+            className="min-h-11 md:min-h-10 w-18 rounded-sm border border-control-border bg-surface px-2 tabular-nums"
             type="number"
             min={min}
             max={max}
@@ -69,7 +69,7 @@ export function RangeField({
       </div>
       <input
         id={id}
-        className="block h-8 w-full cursor-pointer accent-accent"
+        className="block h-6 w-full cursor-pointer accent-accent"
         type="range"
         min={min}
         max={max}

@@ -5,41 +5,61 @@ import {
   defaultHighlightStyle,
   syntaxHighlighting,
 } from "@codemirror/language";
-import { Annotation, EditorState, type Extension } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers } from "@codemirror/view";
+import {
+  Annotation,
+  EditorState,
+  StateEffect,
+  StateField,
+  type Extension,
+} from "@codemirror/state";
+import {
+  Decoration,
+  EditorView,
+  keymap,
+  type DecorationSet,
+} from "@codemirror/view";
 import { useLayoutEffect, useRef } from "react";
 
 const externalEdit = Annotation.define<boolean>();
+const setDecorations = StateEffect.define<DecorationSet>();
+const decorationsField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(decorations, transaction) {
+    return (
+      transaction.effects.find((effect) => effect.is(setDecorations))?.value ??
+      decorations.map(transaction.changes)
+    );
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
 const theme = EditorView.theme({
   "&": {
-    border: "1px solid var(--control-border)",
     borderRadius: "0.25rem",
-    background: "var(--surface-muted)",
+    background: "var(--surface)",
     color: "var(--foreground)",
-    height: "clamp(15rem, 44dvh, 28rem)",
+    height: "var(--editor-height)",
   },
   "&.cm-focused": {
     outline: "2px solid var(--accent)",
-    outlineOffset: "2px",
+    outlineOffset: "-2px",
   },
-  ".cm-scroller": { overflow: "auto" },
+  ".cm-scroller": { overflow: "auto", padding: "16px" },
   ".cm-content": { fontSize: "0.8125rem", lineHeight: "1.25rem" },
-  ".cm-gutters": {
-    color: "var(--foreground-muted)",
-    background: "var(--surface-muted)",
-    borderColor: "var(--border)",
-  },
 });
 
 export function CodeEditor({
   label,
+  hint,
   value,
   extensions,
+  decorations,
   onChange,
 }: {
   label: string;
+  hint?: string;
   value: string;
-  extensions: Extension;
+  extensions?: Extension;
+  decorations?: DecorationSet;
   onChange?: (value: string) => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
@@ -60,8 +80,9 @@ export function CodeEditor({
       state: EditorState.create({
         extensions: [
           theme,
-          extensions,
-          lineNumbers(),
+          extensions ?? [],
+          decorationsField,
+
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
           EditorState.readOnly.of(readOnly),
           EditorView.editable.of(!readOnly),
@@ -108,5 +129,20 @@ export function CodeEditor({
     lastValue.current = value;
   }, [extensions, label, readOnly, value]);
 
-  return <div ref={element} data-tool-editor />;
+  useLayoutEffect(() => {
+    view.current?.dispatch({
+      effects: setDecorations.of(decorations ?? Decoration.none),
+    });
+  }, [decorations, extensions, label, readOnly]);
+
+  return (
+    <div className="relative [--editor-height:190px] md:[--editor-height:280px]">
+      <div ref={element} data-tool-editor />
+      {!value && hint && (
+        <span className="pointer-events-none absolute inset-x-4 top-4 font-mono text-[13px] text-foreground-muted">
+          {hint}
+        </span>
+      )}
+    </div>
+  );
 }

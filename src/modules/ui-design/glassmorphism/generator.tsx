@@ -84,16 +84,16 @@ export function GlassmorphismGenerator() {
   }
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+    <div className="grid items-start gap-[18px] md:grid-cols-[minmax(240px,300px)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
       <section
-        className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4 lg:col-start-2 lg:row-start-1"
+        className="tool-panel md:col-start-2 md:row-start-1"
         aria-labelledby="glass-preview-heading"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="glass-preview-heading" className="text-base font-semibold">
+        <div className="panel-heading">
+          <h2 id="glass-preview-heading" className="font-[650]">
             Live preview
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 text-xs text-foreground-muted">
             <label htmlFor="glass-background-preset">Background</label>
             <select
               id="glass-background-preset"
@@ -101,7 +101,6 @@ export function GlassmorphismGenerator() {
               onChange={(event) =>
                 update("background", event.currentTarget.value as Background)
               }
-              className="min-h-11 rounded-sm border border-control-border bg-surface px-2"
             >
               {Object.keys(backgrounds).map((name) => (
                 <option key={name}>{name}</option>
@@ -110,47 +109,39 @@ export function GlassmorphismGenerator() {
           </div>
         </div>
         <div
-          className="relative isolate grid min-h-55 place-items-center overflow-hidden rounded-md p-5"
+          className="grid min-h-55 place-items-center overflow-hidden rounded-md m-[18px] mb-3"
           style={{ background }}
         >
-          <span
-            aria-hidden="true"
-            className="absolute top-4 left-[15%] size-24 rounded-full bg-white/55"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute right-[12%] bottom-5 size-24 rotate-12 rounded-xl bg-indigo-950/30"
-          />
           <div
-            className="relative max-w-full px-5 py-8 text-center text-xl font-semibold text-slate-950 sm:px-10"
+            className="max-w-full px-[38px] py-8 text-center text-[22px]/normal font-semibold text-[#161b38]"
             style={previewStyle}
           >
-            <span className="rounded bg-white/80 px-2 py-1">Frosted glass</span>
+            <span>Frosted glass</span>
           </div>
         </div>
-        <p className="text-foreground-muted">
-          Backdrop blur needs visible content behind the glass.
+        <p className="px-[18px] pb-[18px] text-xs text-foreground-muted">
+          Blur reveals the colors and shapes behind the surface.
         </p>
         {!backdropSupported && (
-          <p className="text-warning" role="status">
+          <p className="px-4 pb-4 text-warning" role="status">
             This browser displays the translucent tint without backdrop blur.
           </p>
         )}
       </section>
 
       <section
-        className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        className="tool-panel md:self-stretch md:col-start-1 md:row-span-2 md:row-start-1"
         aria-labelledby="glass-settings-heading"
       >
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="glass-settings-heading" className="text-base font-semibold">
+        <div className="panel-heading">
+          <h2 id="glass-settings-heading" className="font-[650]">
             Surface settings
           </h2>
           <Button variant="secondary" onClick={reset}>
             Reset
           </Button>
         </div>
-        <div key={resetVersion} className="space-y-3">
+        <div key={resetVersion} className="space-y-3 p-[18px]">
           {colors.map(({ key, label }) => (
             <ColorField
               key={key}
@@ -183,7 +174,7 @@ export function GlassmorphismGenerator() {
         </div>
       </section>
 
-      <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
+      <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-2">
         <CssOutput
           key={resetVersion}
           title="Generated CSS"
@@ -196,6 +187,8 @@ export function GlassmorphismGenerator() {
           title="Background CSS"
           css={serializeRule(".glass-background", [["background", background]])}
           copyLabel="Copy background"
+          variant="secondary"
+          hint="Apply this class to the container behind your glass surface."
         />
       </div>
     </div>
